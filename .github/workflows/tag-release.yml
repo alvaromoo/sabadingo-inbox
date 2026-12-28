@@ -1,0 +1,40 @@
+# Creates the tag and the GitHub release of the latest version in CHANGELOG.md
+# ("## X.Y.Z — date"), if it doesn't have them yet. "## Unreleased" is skipped.
+# Actions are pinned by SHA; Dependabot keeps them current.
+name: Tag release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release the latest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -m1 -oP '^## \K[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md || true)
+          if [ -z "$v" ]; then echo "No version in CHANGELOG.md"; exit 0; fi
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v already released"; exit 0; fi
+          awk -v v="$v" '/^## /{on=($2==v);next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          # An existing tag keeps its commit; --target only applies to a new one.
+          gh release create "v$v" --target "$GITHUB_SHA" --title "v$v" --notes-file "$RUNNER_TEMP/notes.md"

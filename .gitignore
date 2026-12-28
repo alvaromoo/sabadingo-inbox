@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env*
+!.env.example
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build output
+out/
+dist/
+dist-web/
+
+# Test output
+test-results/
+playwright-report/

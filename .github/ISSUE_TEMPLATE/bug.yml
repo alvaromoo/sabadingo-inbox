@@ -1,0 +1,27 @@
+name: Bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      description: Please don't include private data or files you have no right to share.
+      placeholder: |
+        1. Open…
+        2. Press…
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and operating system (and browser, for the demo)
+      placeholder: 0.1.0, Windows 11…
+    validations:
+      required: true

@@ -1,0 +1,38 @@
+# Pull requests are squashed, so the title becomes the commit on main.
+# Uses no actions and installs nothing.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      # The title arrives in an environment variable: never interpolate it in the script.
+      # Dependabot titles can't be chosen: warn instead of failing, and shorten on merge.
+      - name: Check PR title
+        env:
+          LC_ALL: C.UTF-8
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          IS_DEPENDABOT: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|test|docs|chore)\([a-z0-9]+(-[a-z0-9]+)*\): [^ ].*$'
+          if [[ "$PR_TITLE" =~ $pattern ]] && (( ${#PR_TITLE} <= 72 )); then exit 0; fi
+          message="Title must be 'type(scope): summary', 72 characters at most. Types: feat, fix, perf, refactor, test, docs, chore."
+          if [[ "$IS_DEPENDABOT" == "true" ]]; then
+            echo "::warning::$message Shorten it when merging."
+          else
+            echo "::error::$message"
+            exit 1
+          fi
