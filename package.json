@@ -1,0 +1,45 @@
+{
+  "name": "sabadingo-inbox",
+  "productName": "Sabadingo Inbox",
+  "version": "0.1.0",
+  "description": "A local, private desktop email client.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Álvaro Moreno García",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "main": "out/main/index.js",
+  "scripts": {
+    "predev": "install-electron",
+    "dev": "electron-vite dev",
+    "dev:web": "vite --config vite.web.config.mts",
+    "prestart": "install-electron",
+    "start": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "build": "npm run typecheck && npm run build:app && npm run build:web",
+    "build:app": "electron-vite build",
+    "build:web": "vite build --config vite.web.config.mts",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-vite": "^6.0.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
