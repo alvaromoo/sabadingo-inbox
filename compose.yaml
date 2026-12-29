@@ -1,0 +1,12 @@
+# Mail server for the integration tests to come. Test use only: any user name is
+# accepted with the password below. Reachable from this computer only.
+services:
+  dovecot:
+    image: dovecot/dovecot:2.4.1
+    environment:
+      USER_PASSWORD: integration-test-only
+    volumes:
+      - ./tests/integration/dovecot.conf:/etc/dovecot/conf.d/listen.conf:ro
+    ports:
+      - '127.0.0.1:31143:31143'
+      - '127.0.0.1:31993:31993'
